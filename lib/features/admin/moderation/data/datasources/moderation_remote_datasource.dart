@@ -25,7 +25,7 @@ class ModerationRemoteDataSource {
             *,
             remedies(
               *,
-              conditions(*)
+              ailments(*)
             )
           )
         ''');
@@ -131,7 +131,7 @@ class ModerationRemoteDataSource {
   Future<List<RemedyModel>> getRemediesForModeration({bool? pendingOnly}) async {
     var query = client.from('remedies').select('''
           *,
-          conditions(*),
+          ailments(*),
           remedy_herbs(*, herbs(*, herb_images(*)))
         ''');
 

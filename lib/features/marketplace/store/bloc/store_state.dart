@@ -10,8 +10,13 @@ class StoreLoading extends StoreState {}
 class StoreLoaded extends StoreState {
   final List<ProductModel> products;
   final String? selectedCategory;
+  final String searchQuery;
 
-  StoreLoaded(this.products, {this.selectedCategory});
+  StoreLoaded(
+    this.products, {
+    this.selectedCategory,
+    this.searchQuery = '',
+  });
 }
 
 class StoreError extends StoreState {

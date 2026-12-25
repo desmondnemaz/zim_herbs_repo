@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:zim_herbs_repo/features/marketplace/store/bloc/cart_cubit.dart';
 import 'package:zim_herbs_repo/features/marketplace/store/bloc/cart_state.dart';
 import 'package:zim_herbs_repo/core/theme/spacing.dart';
+import '../checkout_page.dart';
 
 class CartSummarySheet extends StatelessWidget {
   const CartSummarySheet({super.key});
@@ -190,10 +191,10 @@ class CartSummarySheet extends StatelessWidget {
           height: 55,
           child: FilledButton(
             onPressed: () {
-              // Mock checkout
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Proceeding to checkout...')),
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CheckoutPage()),
               );
             },
             style: FilledButton.styleFrom(

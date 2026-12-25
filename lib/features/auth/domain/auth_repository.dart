@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:zim_herbs_repo/features/auth/domain/user_model.dart';
 
 abstract class AuthRepository {
@@ -42,6 +43,8 @@ abstract class AuthRepository {
     required int yearsOfExperience,
     String? location,
     String? phoneNumber,
+    Uint8List? documentBytes,
+    String? documentFileName,
   });
 
   /// Apply for marketplace supplier status (queued for admin approval before publishing)
@@ -53,6 +56,8 @@ abstract class AuthRepository {
     String? contactPhone,
     String? bio,
     String? description,
+    Uint8List? documentBytes,
+    String? documentFileName,
   });
 
   /// Fetch practitioner application verification status ('pending', 'verified', 'rejected', or null)

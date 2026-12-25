@@ -17,6 +17,8 @@ import 'package:zim_herbs_repo/features/repository/ailments/presentation/cubit/a
 import 'package:zim_herbs_repo/core/services/user_presence_service.dart';
 
 import 'package:zim_herbs_repo/features/auth/domain/user_model.dart';
+import 'package:zim_herbs_repo/features/chatbot/data/datasources/chatbot_remote_datasource.dart';
+import 'package:zim_herbs_repo/features/chatbot/presentation/pages/chatbot_page.dart';
 
 /// The Overview landing screen for admin with live data from Supabase.
 class AdminOverviewScreen extends StatefulWidget {
@@ -43,6 +45,51 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
   bool _isAnalyticsExpanded = true;
   bool _isLoadingAnalytics = false;
   bool _hasLoadedAnalytics = false;
+  bool _isSyncingRag = false;
+
+  Future<void> _syncRagKnowledgeBase() async {
+    if (_isSyncingRag) return;
+    setState(() => _isSyncingRag = true);
+
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text('Syncing published herbs & remedies to AI Knowledge Base...'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+
+    try {
+      final result = await ChatbotRemoteDataSource(_client).syncKnowledgeBase();
+      if (!mounted) return;
+      messenger.hideCurrentSnackBar();
+      final remainingNote = result.remaining > 0
+          ? ' — ${result.remaining} remaining (tap Sync again in 1 min).'
+          : ' — All ${result.totalPublished} records indexed!';
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFF1B5E20),
+          duration: const Duration(seconds: 6),
+          content: Text(
+            'AI Knowledge synced: ${result.synced} updated, ${result.skipped} unchanged, ${result.deleted} removed$remainingNote',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFFDC2626),
+          content: Text('AI Knowledge sync failed: $e'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSyncingRag = false);
+      }
+    }
+  }
 
   int _analyticsTotalHerbs = 0;
   int _analyticsApprovedHerbs = 0;
@@ -616,6 +663,41 @@ class _AdminOverviewScreenState extends State<AdminOverviewScreen> {
                                   ),
                                 );
                                 _loadLiveStats();
+                              }
+                            },
+                          ),
+                        ),
+                        SizedBox(
+                          width: cardWidth,
+                          height: cardHeight,
+                          child: _QuickActionCard(
+                            title: _isSyncingRag
+                                ? 'Syncing AI...'
+                                : 'Sync AI Knowledge',
+                            icon: Icons.auto_awesome_rounded,
+                            color: const Color(0xFF6D28D9),
+                            pastelBackground: const Color(0xFFF5F3FF),
+                            onTap: _syncRagKnowledgeBase,
+                          ),
+                        ),
+                        SizedBox(
+                          width: cardWidth,
+                          height: cardHeight,
+                          child: _QuickActionCard(
+                            title: 'Test AI Chatbot',
+                            icon: Icons.smart_toy_rounded,
+                            color: const Color(0xFF0F766E),
+                            pastelBackground: const Color(0xFFE6F4F2),
+                            onTap: () {
+                              if (widget.onNavigate != null) {
+                                widget.onNavigate!(10);
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const ChatbotPage(),
+                                  ),
+                                );
                               }
                             },
                           ),

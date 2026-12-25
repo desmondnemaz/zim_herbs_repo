@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zim_herbs_repo/core/errors/error_handler.dart';
 import 'package:zim_herbs_repo/core/errors/failure.dart';
@@ -147,6 +148,8 @@ class AuthCubit extends Cubit<AuthState> {
     required int yearsOfExperience,
     String? location,
     String? phoneNumber,
+    Uint8List? documentBytes,
+    String? documentFileName,
   }) async {
     try {
       emit(const AuthLoading());
@@ -155,11 +158,14 @@ class AuthCubit extends Cubit<AuthState> {
         yearsOfExperience: yearsOfExperience,
         location: location,
         phoneNumber: phoneNumber,
+        documentBytes: documentBytes,
+        documentFileName: documentFileName,
       );
       // Auth repository notifies authStateChanges stream with refreshed user
     } catch (e, st) {
       final failure = ErrorHandler.handle(e, st);
       emit(AuthError(message: failure.message, failure: failure));
+      rethrow;
     }
   }
 
@@ -172,6 +178,8 @@ class AuthCubit extends Cubit<AuthState> {
     String? contactPhone,
     String? bio,
     String? description,
+    Uint8List? documentBytes,
+    String? documentFileName,
   }) async {
     try {
       emit(const AuthLoading());
@@ -183,11 +191,14 @@ class AuthCubit extends Cubit<AuthState> {
         contactPhone: contactPhone,
         bio: bio,
         description: description,
+        documentBytes: documentBytes,
+        documentFileName: documentFileName,
       );
       // Auth repository notifies authStateChanges stream with refreshed user
     } catch (e, st) {
       final failure = ErrorHandler.handle(e, st);
       emit(AuthError(message: failure.message, failure: failure));
+      rethrow;
     }
   }
 

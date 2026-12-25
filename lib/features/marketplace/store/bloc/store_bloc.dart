@@ -6,19 +6,42 @@ import 'store_state.dart';
 
 class StoreBloc extends Bloc<StoreEvent, StoreState> {
   final StoreRepository _repository;
+  String? _activeCategory;
+  String? _activeQuery;
 
   StoreBloc(this._repository) : super(StoreInitial()) {
     on<FetchProducts>(_onFetchProducts);
+    on<SearchProducts>(_onSearchProducts);
   }
 
   Future<void> _onFetchProducts(
     FetchProducts event,
     Emitter<StoreState> emit,
   ) async {
+    _activeCategory = event.category;
+    await _load(emit);
+  }
+
+  Future<void> _onSearchProducts(
+    SearchProducts event,
+    Emitter<StoreState> emit,
+  ) async {
+    _activeQuery = event.query;
+    await _load(emit);
+  }
+
+  Future<void> _load(Emitter<StoreState> emit) async {
     emit(StoreLoading());
     try {
-      final products = await _repository.getProducts(category: event.category);
-      emit(StoreLoaded(products, selectedCategory: event.category));
+      final products = await _repository.getProducts(
+        category: _activeCategory,
+        searchQuery: _activeQuery,
+      );
+      emit(StoreLoaded(
+        products,
+        selectedCategory: _activeCategory,
+        searchQuery: _activeQuery ?? '',
+      ));
     } catch (e, stackTrace) {
       final failure = ErrorHandler.handle(e, stackTrace);
       emit(StoreError(failure.message, failure: failure));

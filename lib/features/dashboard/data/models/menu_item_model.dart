@@ -55,11 +55,4 @@ const List<MenuItemModel> zimHerbalMenuItems = [
       category: MenuCategory.services,
       isAvailable: true,
       routeName: '/contributions'),
-  MenuItemModel(
-      title: "AI Chatbot",
-      icon: Icons.smart_toy_rounded,
-      category: MenuCategory.services,
-      isAvailable: false,
-      badgeText: "SOON",
-      routeName: ''),
 ];

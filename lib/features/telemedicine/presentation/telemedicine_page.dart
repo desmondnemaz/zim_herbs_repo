@@ -352,20 +352,34 @@ class TelemedicinePage extends StatelessWidget {
                                             ),
                                           ),
                                           const SizedBox(height: 6),
-                                          Row(
+                                          Wrap(
+                                            spacing: 12,
+                                            runSpacing: 4,
+                                            crossAxisAlignment: WrapCrossAlignment.center,
                                             children: [
-                                              const Icon(Icons.location_on_outlined, size: 14, color: Colors.grey),
-                                              const SizedBox(width: 4),
-                                              Text(
-                                                practitioner.location,
-                                                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Icon(Icons.location_on_outlined, size: 14, color: Colors.grey),
+                                                  const SizedBox(width: 4),
+                                                  Flexible(
+                                                    child: Text(
+                                                      practitioner.location,
+                                                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              const SizedBox(width: 12),
-                                              const Icon(Icons.star_rounded, size: 14, color: Colors.amber),
-                                              const SizedBox(width: 2),
-                                              Text(
-                                                '${practitioner.rating} (${practitioner.yearsOfExperience} yrs exp)',
-                                                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                              Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Icon(Icons.star_rounded, size: 14, color: Colors.amber),
+                                                  const SizedBox(width: 2),
+                                                  Text(
+                                                    '${practitioner.rating} (${practitioner.yearsOfExperience} yrs exp)',
+                                                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                                                  ),
+                                                ],
                                               ),
                                             ],
                                           ),

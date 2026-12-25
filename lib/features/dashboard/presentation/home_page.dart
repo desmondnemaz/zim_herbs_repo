@@ -137,6 +137,11 @@ class _HomePageState extends State<HomePage> {
       toolbarHeight: rs.appBarHeight,
       elevation: 4,
       shadowColor: colorScheme.primary.withValues(alpha: 0.4),
+      leading: IconButton(
+        icon: const Icon(Icons.menu),
+        tooltip: 'Open navigation menu',
+        onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+      ),
       titleWidget: const _BrandLogo(),
       centerTitle: false,
       iconTheme: IconThemeData(

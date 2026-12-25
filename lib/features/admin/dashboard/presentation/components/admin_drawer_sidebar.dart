@@ -49,7 +49,7 @@ class _AdminDrawerSideBarState extends State<AdminDrawerSideBar> {
       ),
       const _AdminNavItem(
         index: 2,
-        label: 'Herb Mgmt',
+        label: 'Herbs',
         icon: Icons.local_florist_rounded,
         activeIcon: Icons.local_florist_rounded,
         accentColor: Color(0xFF81C784), // Herbal Green (matching Herbs card)
@@ -104,6 +104,13 @@ class _AdminDrawerSideBarState extends State<AdminDrawerSideBar> {
           icon: Icons.analytics_outlined,
           activeIcon: Icons.analytics_rounded,
           accentColor: Color(0xFF9FA8DA), // Analytics Indigo
+        ),
+        const _AdminNavItem(
+          index: 10,
+          label: 'AI Assistant (Test)',
+          icon: Icons.smart_toy_outlined,
+          activeIcon: Icons.smart_toy_rounded,
+          accentColor: Color(0xFF4DB6AC), // AI Teal
         ),
       ],
     ];

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:zim_herbs_repo/features/auth/data/user_profile_realtime_watcher.dart';
 import 'package:zim_herbs_repo/features/auth/domain/auth_repository.dart';
@@ -211,15 +212,56 @@ class SupabaseAuthRepository implements AuthRepository {
     return updatedUser;
   }
 
+  Future<String?> _uploadAccreditationDocument({
+    required String folder,
+    required String userId,
+    Uint8List? bytes,
+    String? fileName,
+  }) async {
+    if (bytes == null || bytes.isEmpty || fileName == null || fileName.isEmpty) {
+      return null;
+    }
+
+    final safeName = fileName.replaceAll(RegExp(r'[^a-zA-Z0-9._-]'), '_');
+    final ext = safeName.contains('.') ? safeName.split('.').last.toLowerCase() : '';
+    final contentType = switch (ext) {
+      'pdf' => 'application/pdf',
+      'png' => 'image/png',
+      'webp' => 'image/webp',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      _ => 'application/octet-stream',
+    };
+    final path = '$folder/$userId/${DateTime.now().millisecondsSinceEpoch}_$safeName';
+
+    await client.storage.from('accreditation-docs').uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(
+            upsert: true,
+            contentType: contentType,
+          ),
+        );
+    return path;
+  }
+
   @override
   Future<void> applyForPractitioner({
     required String specialisation,
     required int yearsOfExperience,
     String? location,
     String? phoneNumber,
+    Uint8List? documentBytes,
+    String? documentFileName,
   }) async {
     final user = client.auth.currentUser;
     if (user == null) throw Exception('User not authenticated');
+
+    final documentPath = await _uploadAccreditationDocument(
+      folder: 'practitioners',
+      userId: user.id,
+      bytes: documentBytes,
+      fileName: documentFileName,
+    );
 
     await client.from('herbalist_profiles').upsert({
       'id': user.id,
@@ -229,6 +271,7 @@ class SupabaseAuthRepository implements AuthRepository {
         'location': location.trim(),
       if (phoneNumber != null && phoneNumber.trim().isNotEmpty)
         'phone_number': phoneNumber.trim(),
+      if (documentPath != null) 'document_url': documentPath,
       'verification_status': 'pending',
       'updated_at': DateTime.now().toIso8601String(),
     });
@@ -252,9 +295,18 @@ class SupabaseAuthRepository implements AuthRepository {
     String? contactPhone,
     String? bio,
     String? description,
+    Uint8List? documentBytes,
+    String? documentFileName,
   }) async {
     final user = client.auth.currentUser;
     if (user == null) throw Exception('User not authenticated');
+
+    final documentPath = await _uploadAccreditationDocument(
+      folder: 'suppliers',
+      userId: user.id,
+      bytes: documentBytes,
+      fileName: documentFileName,
+    );
 
     // 1. Record / upsert supplier application in supplier_profiles in pending status
     await client.from('supplier_profiles').upsert({
@@ -262,6 +314,7 @@ class SupabaseAuthRepository implements AuthRepository {
       'supplier_name': businessName.trim(),
       if (location != null && location.trim().isNotEmpty)
         'location': location.trim(),
+      if (documentPath != null) 'document_url': documentPath,
       'verification_status': 'pending',
       'updated_at': DateTime.now().toIso8601String(),
     });

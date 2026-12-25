@@ -6,6 +6,7 @@ import 'package:zim_herbs_repo/core/components/app_error_view.dart';
 import 'package:zim_herbs_repo/features/dashboard/presentation/components/menu_section.dart';
 import 'package:zim_herbs_repo/features/repository/herbs/presentation/pages/herbs_list.dart';
 import 'package:zim_herbs_repo/features/marketplace/store/presentation/store_page.dart';
+import 'package:zim_herbs_repo/features/profile/presentation/profile_page.dart';
 import 'package:zim_herbs_repo/core/theme/spacing.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -94,18 +95,30 @@ class DashboardScreen extends StatelessWidget {
                                   }
                                 },
                               ),
-                              SizedBox(
-                                height: 220,
-                                child: ListView.builder(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: state.newStoreProducts.length,
-                                  itemBuilder: (context, index) {
-                                    return ProductHighlightCard(
-                                      product: state.newStoreProducts[index],
+                              if (state.newStoreProducts.isEmpty)
+                                _EmptyFeaturedStoreCard(
+                                  onApplySupplier: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => const ProfilePage(),
+                                      ),
                                     );
                                   },
+                                )
+                              else
+                                SizedBox(
+                                  height: 220,
+                                  child: ListView.builder(
+                                    scrollDirection: Axis.horizontal,
+                                    itemCount: state.newStoreProducts.length,
+                                    itemBuilder: (context, index) {
+                                      return ProductHighlightCard(
+                                        product: state.newStoreProducts[index],
+                                      );
+                                    },
+                                  ),
                                 ),
-                              ),
                               const SizedBox(height: 40),
                             ],
                           );
@@ -135,5 +148,53 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
         );
+  }
+}
+
+class _EmptyFeaturedStoreCard extends StatelessWidget {
+  final VoidCallback onApplySupplier;
+
+  const _EmptyFeaturedStoreCard({
+    required this.onApplySupplier,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: theme.colorScheme.outline.withValues(alpha: 0.2),
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.storefront_outlined,
+            size: 36,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'No products for now',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+            ),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: onApplySupplier,
+            icon: const Icon(Icons.verified_user_outlined, size: 16),
+            label: const Text('Become a Supplier'),
+          ),
+        ],
+      ),
+    );
   }
 }

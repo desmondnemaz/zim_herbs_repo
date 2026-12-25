@@ -9,8 +9,9 @@ import 'package:zim_herbs_repo/features/repository/herbs/presentation/pages/herb
 import 'package:zim_herbs_repo/features/repository/ailments/presentation/ailment_list.dart';
 import 'package:zim_herbs_repo/features/admin/ailment_management/presentation/body_parts_page.dart';
 import 'package:zim_herbs_repo/features/repository/remedies/presentation/pages/remedies_list.dart';
-import 'package:zim_herbs_repo/features/marketplace/store/presentation/store_page.dart';
+import 'package:zim_herbs_repo/features/admin/marketplace_management/presentation/marketplace_management_screen.dart';
 import 'package:zim_herbs_repo/features/admin/user_management/presentation/user_management_screen.dart';
+import 'package:zim_herbs_repo/features/chatbot/presentation/pages/chatbot_page.dart';
 
 /// Renders the active admin or moderation content section based on the sidebar nav index.
 class AdminDashboardScreen extends StatelessWidget {
@@ -38,6 +39,7 @@ class AdminDashboardScreen extends StatelessWidget {
     'Reports',
     'Analytics',
     'Body Parts',
+    'AI Assistant',
   ];
 
   @override
@@ -74,7 +76,10 @@ class AdminDashboardScreen extends StatelessWidget {
         body = RemediesList(onBack: () => onNavigate?.call(0));
         break;
       case 5:
-        body = StorePage(onBack: () => onNavigate?.call(0));
+        body = MarketplaceManagementScreen(
+          user: effectiveUser,
+          onBack: () => onNavigate?.call(0),
+        );
         break;
       case 6:
         // Admin privilege guard: only Admins can manage users!
@@ -102,6 +107,18 @@ class AdminDashboardScreen extends StatelessWidget {
       case 8:
         if (effectiveUser.isAdmin) {
           body = AdminAnalyticsScreen(
+            onBack: () => onNavigate?.call(0),
+          );
+        } else {
+          body = ModerationHubScreen(
+            moderator: effectiveUser,
+            onBack: () => onNavigate?.call(0),
+          );
+        }
+        break;
+      case 10:
+        if (effectiveUser.isAdmin) {
+          body = ChatbotPage(
             onBack: () => onNavigate?.call(0),
           );
         } else {
